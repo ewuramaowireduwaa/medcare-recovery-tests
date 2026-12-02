@@ -91,7 +91,7 @@ contract MedCareRecoveryTest is Test {
         address victim = address(0xFEED);
         address attacker = vm.addr(ATTACKER_PK);
         vm.prank(attacker);
-        rec.register(attacker);
+        rec.register(recoveryAddr);
         assertEq(rec.recoveryKeyOf(victim), address(0));
         assertFalse(rec.registered(victim));
     }
