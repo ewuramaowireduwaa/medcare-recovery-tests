@@ -92,7 +92,7 @@ contract MedCareRecoveryTest is Test {
         address attacker = vm.addr(ATTACKER_PK);
         vm.prank(attacker);
         rec.register(attacker);
-        assertEq(rec.recoveryKey(victim), address(0));
+        assertEq(rec.recoveryKeyOf(victim), address(0));
         assertFalse(rec.registered(victim));
     }
 
@@ -106,8 +106,15 @@ contract MedCareRecoveryTest is Test {
 
     function test_ZeroNewKeyRejected() public {
         bytes memory sig = _sign(RECOVERY_PK, _digest(patient, address(0), 1));
-        vm.expectRevert(bytes("Zero new key"));
+        vm.expectRevert(bytes("New key is zero"));
         rec.recover(patient, address(0), 1, sig);
+    }
+
+    function test_RecoveryKeyMustDifferFromIdentity() public {
+        address other = address(0xD00D);
+        vm.prank(other);
+        vm.expectRevert(bytes("Recovery key must differ from identity"));
+        rec.register(other);
     }
 
     function test_DoubleRegistrationRejected() public {

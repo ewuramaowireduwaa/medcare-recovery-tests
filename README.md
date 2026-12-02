@@ -9,7 +9,7 @@ Healthcare Systems* (ICICT 2027).
 
 | Path | What it is |
 |---|---|
-| `src/MedCareRecovery.sol` | Recovery contract (the design evaluated in the paper). At registration the identity commits the address of a dedicated recovery key; `recover` re-binds a new identity key only on a signature from that recovery key, with per-identity nonce replay protection and a `RecoveryPerformed` event. |
+| `src/MedCareRecovery.sol` | Recovery contract deployed on Sepolia (`0xDd430C092e6e3C1e6E4D3595d21ccd6deA430855`); compiled with solc 0.8.20, optimizer off, its runtime bytecode is identical to the deployed bytecode (ignoring the metadata hash). At registration the identity commits the address of a dedicated recovery key; `recover` re-binds a new identity key only on a signature from that recovery key, with per-identity nonce replay protection and a `RecoveryPerformed` event. |
 | `src/MedCareAccess.sol` | Access-control contract of the base system (Azbeg et al., 2022). |
 | `extensions/MedCareRecoveryRotation.sol` | **Proposed extension, not deployed.** Recovery-key rotation inside `recover`, a standalone `rotate`, and chain-id/contract-address domain separation. |
 | `test/MedCareRecovery.t.sol` | Foundry unit and fuzz tests (500 runs, `foundry.toml`). |
@@ -30,9 +30,11 @@ pip install eth-account web3 umbral argon2-cffi cryptography
 python security_tests.py
 ```
 
-`run_contract_tests.js` ends with `All checks PASS` and prints the gas used. In our run:
-registration 90,961 gas and recovery 65,159 gas for `MedCareRecovery` (paper, on Sepolia:
-91,014 and 65,279); recovery with rotation 70,123 gas, i.e. about 5,000 more.
+`run_contract_tests.js` ends with `All checks PASS` and prints the gas used. In a local run,
+`MedCareRecovery` uses 91,014 gas to register and about 65,300 to recover (the paper reports
+91,014 and 65,279), and recovery with rotation about 4,800 more. The mined Sepolia recovery
+transaction (0x51c975...0ac025) used 154,499 gas on-chain (see the paper); we have not isolated why it
+exceeds the local figure.
 
 `security_tests.py` ends with every row `PASS`:
 

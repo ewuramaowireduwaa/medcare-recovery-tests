@@ -60,9 +60,9 @@ async function expectRevert(conn, method, args, msg) {
   check('Malformed signature length rejected', await expectRevert(rec, 'recover', [p2.address, newKey.address, 9, '0x1234'], 'Bad signature length'));
   // registration front-running: attacker registering only binds the attacker's own identity
   const victim = await fund(rnd()), att = await fund(rnd());
-  await (await rec.connect(att).register(att.address)).wait();
+  await (await rec.connect(att).register(rnd().address)).wait();
   await (await rec.connect(victim).register(rnd().address)).wait();
-  check('Registration front-running binds only own identity', (await rec.recoveryKey(victim.address)) !== att.address);
+  check('Registration front-running binds only own identity', (await rec.recoveryKeyOf(victim.address)) !== att.address);
 
   let okThief = true, okAtt = true, okReplay = true;
   for (let i = 0; i < FUZZ; i++) {
