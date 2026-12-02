@@ -37,5 +37,5 @@ jobs:
           python-version: "3.11"
       - name: Install and run
         run: |
-          pip install argon2-cffi cryptography eth-account web3
+          pip install argon2-cffi cryptography eth-account web3 umbral
           python security_tests.py
